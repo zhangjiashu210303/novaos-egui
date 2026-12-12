@@ -398,3 +398,48 @@ pub extern "C" fn fmodf(x: f32, y: f32) -> f32 {
 #[used]
 #[export_name = "??_7type_info@@6B@"]
 pub static TYPE_INFO_VFTABLE: [u64; 4] = [0; 4];
+
+// Full wordcraft pulls a few more MSVC CRT / libm entry points (font shaping,
+// C++ exception stubs in bundled native code). NovaOS never throws C++ and
+// aborts on panic, so these are minimal link-time shims.
+#[no_mangle]
+pub extern "C" fn exp2(x: f64) -> f64 {
+    libm::exp2(x)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn strerror(_errnum: i32) -> *mut i8 {
+    // Static empty message; callers only display it.
+    static EMPTY: [i8; 1] = [0];
+    EMPTY.as_ptr() as *mut i8
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn _CxxThrowException(_exception: *mut u8, _throw_info: *const u8) -> ! {
+    // No C++ exception unwinding on NovaOS.
+    crate::novaos::log("[crt] C++ exception thrown; aborting\n");
+    core::arch::asm!("ud2");
+    loop {}
+}
+
+// ntdll: named pipe creation, used by the automation control channel.
+// Stubbed at link time; the NovaOS Win32 shim does not expose named pipes.
+#[no_mangle]
+pub unsafe extern "C" fn NtCreateNamedPipeFile(
+    _handle: *mut *mut u8,
+    _desired_access: u32,
+    _attributes: *const u8,
+    _io_status: *mut u8,
+    _share_access: u32,
+    _create_disposition: u32,
+    _create_options: u32,
+    _write_mode: u32,
+    _read_mode: u32,
+    _named_pipe_type: u32,
+    _max_instances: u32,
+    _inbound_quota: u32,
+    _outbound_quota: u32,
+    _default_timeout: *const u8,
+) -> i32 {
+    -1 // STATUS_UNSUCCESSFUL
+}

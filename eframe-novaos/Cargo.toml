@@ -14,3 +14,18 @@ egui = { path = "/workspace/craft/egui-fork/crates/egui", default-features = fal
 egui-wgpu = { path = "/workspace/craft/egui-fork/crates/egui-wgpu", default-features = false }
 egui-novaos = { path = "/workspace/novaos-egui" }
 winit = { path = "/workspace/novaos-egui/winit-novaos" }
+# craft-ui-shell calls embed::before_ui(ctx, frame) which requires the real
+# raw-window-handle 0.6 trait (not winit's re-export). Implement it as unsupported.
+raw-window-handle = "0.6"
+
+# Upstream crates enable these eframe features; all are no-ops on NovaOS
+# (the kernel window system provides rendering, clipboard goes through the
+# Win32 shim, and wayland/x11/links have no meaning here).
+[features]
+default_fonts = []
+wgpu = []
+accesskit = []
+clipboard = []
+wayland = []
+x11 = []
+links = []

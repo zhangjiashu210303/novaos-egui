@@ -1,3 +1,22 @@
 LIBRARY ws2_32.dll
 EXPORTS
-    Dummy_ws2_32
+    WSADuplicateSocketW
+    WSAGetLastError
+    WSASocketW
+    WSAStartup
+    accept
+    bind
+    closesocket
+    connect
+    freeaddrinfo
+    getaddrinfo
+    getpeername
+    getsockname
+    getsockopt
+    ioctlsocket
+    listen
+    recv
+    select
+    send
+    setsockopt
+    shutdown

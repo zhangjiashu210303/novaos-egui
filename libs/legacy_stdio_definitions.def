@@ -1,0 +1,3 @@
+LIBRARY legacy_stdio_definitions.dll
+EXPORTS
+    Dummy_legacy_stdio_definitions

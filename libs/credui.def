@@ -1,0 +1,3 @@
+LIBRARY credui.dll
+EXPORTS
+    Dummy_credui

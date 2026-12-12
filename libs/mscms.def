@@ -1,0 +1,3 @@
+LIBRARY mscms.dll
+EXPORTS
+    Dummy_mscms

@@ -7,3 +7,9 @@ license = "MIT"
 
 [lib]
 name = "winit"
+
+[features]
+default = []
+x11 = []
+wayland = []
+wayland-csd-adwaita-notitle = []

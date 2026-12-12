@@ -250,10 +250,19 @@ impl Driver {
             w: self.w,
             h: self.h,
         };
+        static TRACE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+        let step = TRACE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if step < 8 {
+            crate::novaos::log("[wc] before run_ui\n");
+        }
         let out = self.ctx.run_ui(input, |ui| {
+            if step < 8 { crate::novaos::log("[wc] in logic\n"); }
             self.app.logic(ui.ctx(), &mut frame);
+            if step < 8 { crate::novaos::log("[wc] in ui\n"); }
             self.app.ui(ui, &mut frame);
+            if step < 8 { crate::novaos::log("[wc] ui done\n"); }
         });
+        if step < 8 { crate::novaos::log("[wc] tessellate\n"); }
 
         for (id, deltas) in &out.textures_delta.set {
             for delta in deltas {
@@ -281,7 +290,9 @@ impl Driver {
             novaos::nova_gl_dirty_all();
         }
         self.gl_tex.sync(&self.tex);
+        if step < 8 { crate::novaos::log("[wc] gl render\n"); }
         gl_render::render(self.win, self.w as usize, self.h as usize, &prims, &self.gl_tex, bg);
+        if step < 8 { crate::novaos::log("[wc] frame done\n"); }
 
         self.need_paint = out
             .viewport_output

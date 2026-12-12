@@ -1,0 +1,12 @@
+LIBRARY wintrust.dll
+EXPORTS
+    CryptCATAdminAcquireContext2
+    CryptCATAdminCalcHashFromFileHandle2
+    CryptCATAdminEnumCatalogFromHash
+    CryptCATAdminReleaseCatalogContext
+    CryptCATAdminReleaseContext
+    CryptCATCatalogInfoFromContext
+    WTHelperGetProvCertFromChain
+    WTHelperGetProvSignerFromChain
+    WTHelperProvDataFromStateData
+    WinVerifyTrust

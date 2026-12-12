@@ -1,0 +1,3 @@
+LIBRARY propsys.dll
+EXPORTS
+    Dummy_propsys

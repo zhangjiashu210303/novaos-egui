@@ -1,3 +1,5 @@
 LIBRARY shell32.dll
 EXPORTS
-    Dummy_shell32
+    DragQueryFileW
+    SHCreateItemFromParsingName
+    SHGetKnownFolderPath

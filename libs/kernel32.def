@@ -1,115 +1,130 @@
 LIBRARY kernel32.dll
 EXPORTS
+    AddVectoredExceptionHandler
+    CancelIo
+    CloseHandle
+    CompareStringOrdinal
+    CopyFileExW
+    CreateDirectoryW
+    CreateEventW
+    CreateFileMappingW
+    CreateFileW
+    CreateHardLinkW
     CreateMutexA
+    CreateProcessW
     CreateThread
-    Dummy_kernel32
+    CreateWaitableTimerExW
+    DeleteFileW
+    DeviceIoControl
+    DuplicateHandle
+    ExitProcess
+    FindClose
+    FindFirstFileExW
+    FindNextFileW
     FlsAlloc
     FlsFree
     FlsSetValue
+    FlushFileBuffers
     FormatMessageW
+    FreeEnvironmentStringsW
+    FreeLibrary
+    GetCommandLineW
     GetConsoleMode
     GetConsoleOutputCP
     GetCurrentDirectoryW
+    GetCurrentPackageFullName
     GetCurrentProcess
     GetCurrentProcessId
     GetCurrentThread
     GetCurrentThreadId
+    GetEnvironmentStringsW
     GetEnvironmentVariableW
+    GetExitCodeProcess
+    GetFileAttributesW
+    GetFileInformationByHandle
+    GetFileInformationByHandleEx
+    GetFinalPathNameByHandleW
+    GetFullPathNameW
+    GetLastError
+    GetModuleFileNameW
+    GetModuleHandleA
     GetModuleHandleExW
     GetModuleHandleW
+    GetOverlappedResult
+    GetProcAddress
     GetProcessHeap
     GetStdHandle
+    GetSystemDirectoryW
     GetSystemInfo
+    GetSystemTimePreciseAsFileTime
+    GetTempPathW
+    GetTimeZoneInformationForYear
+    GetUserPreferredUILanguages
+    GetWindowsDirectoryW
+    GlobalAlloc
+    GlobalFree
+    GlobalLock
+    GlobalSize
+    GlobalUnlock
     HeapAlloc
     HeapFree
     HeapReAlloc
     IsThreadAFiber
     LoadLibraryA
+    LoadLibraryExA
+    LoadLibraryExW
+    LoadLibraryW
+    LocalFree
+    LockFileEx
+    MapViewOfFile
+    MoveFileExW
     MultiByteToWideChar
-    NtReadFile
-    NtWriteFile
+    OpenProcess
     QueryPerformanceCounter
     QueryPerformanceFrequency
+    ReadConsoleW
+    ReadFile
+    ReadFileEx
     ReleaseMutex
+    RemoveDirectoryW
     RtlCaptureContext
     RtlLookupFunctionEntry
     RtlVirtualUnwind
+    SetEvent
+    SetFileAttributesW
+    SetFileInformationByHandle
+    SetFilePointerEx
+    SetFileTime
+    SetHandleInformation
+    SetLastError
     SetThreadStackGuarantee
+    SetWaitableTimer
+    Sleep
+    SleepEx
     SwitchToThread
+    TerminateProcess
+    UnmapViewOfFile
+    VirtualProtect
+    WaitForMultipleObjects
     WaitForSingleObject
     WaitForSingleObjectEx
     WideCharToMultiByte
     WriteConsoleW
+    WriteFileEx
     __CxxFrameHandler3
     _hypot
-    const
     fma
-    glBegin
-    glBindTexture
-    glClear
-    glClearColor
-    glColor4f
-    glDeleteTextures
-    glDisable
-    glEnable
-    glEnd
-    glFlush
-    glGenTextures
-    glLoadIdentity
-    glMatrixMode
-    glOrtho
-    glTexCoord2f
-    glTexImage2D
-    glVertex2f
-    glViewport
     lstrlenW
     memcpy
     nova_app_callbacks
     nova_color
-    nova_exit
     nova_gl_bind_window
     nova_gl_dirty_all
-    nova_gl_dirty_begin
-    nova_gl_dirty_rect
     nova_height
-    nova_nvp_manifest
-    nova_nvp_resource
-    nova_nvp_self
     nova_print
     nova_ticks
-    nova_vk_bind_window
     nova_width
-    nova_window_blit
     nova_window_close
     nova_window_create
     nova_window_present
-    vkAllocateCommandBuffers
-    vkAllocateMemory
-    vkBeginCommandBuffer
-    vkBindBufferMemory
-    vkCmdBeginRenderPass
-    vkCmdBindPipeline
-    vkCmdBindTextureNova
-    vkCmdBindVertexBuffers
-    vkCmdDraw
-    vkCmdEndRenderPass
-    vkCmdPushConstants
-    vkCreateBuffer
-    vkCreateCommandPool
-    vkCreateDevice
-    vkCreateFramebuffer
-    vkCreateGraphicsPipelines
-    vkCreateImage
-    vkCreateInstance
-    vkCreatePipelineLayout
-    vkCreateRenderPass
-    vkCreateShaderModule
-    vkDeviceWaitIdle
-    vkEndCommandBuffer
-    vkEnumeratePhysicalDevices
-    vkGetBufferMemoryRequirements
-    vkGetDeviceQueue
-    vkMapMemory
-    vkQueueSubmit
-    vkUploadImageNova
     wcslen

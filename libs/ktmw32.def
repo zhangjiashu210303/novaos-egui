@@ -1,0 +1,3 @@
+LIBRARY ktmw32.dll
+EXPORTS
+    Dummy_ktmw32
