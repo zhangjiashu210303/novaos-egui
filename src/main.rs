@@ -8,23 +8,12 @@
 #![no_main]
 #![allow(non_snake_case)]
 
-mod backend;
-mod crt;
-mod filemgr;
-mod gl_render;
-mod novaos;
-mod raster;
-#[cfg(feature = "engine")]
-mod realdoc;
-mod ui;
-mod vk_render;
-
 #[no_mangle]
 pub extern "C" fn mainCRTStartup() -> ! {
     // The WM title bar shows the brand, so each craft build is identifiable
     // from the taskbar and the window frame.
-    let mut title = String::from(crate::ui::brand_info().name);
+    let mut title = String::from(egui_novaos::ui::brand_info().name);
     title.push_str(" on NovaOS");
-    let code = backend::run(&title);
-    unsafe { novaos::nova_exit(code) }
+    let code = egui_novaos::backend::run(&title);
+    unsafe { egui_novaos::novaos::nova_exit(code) }
 }

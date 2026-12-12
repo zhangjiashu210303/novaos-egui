@@ -9,7 +9,9 @@ name = "EGUIAPP"
 path = "src/main.rs"
 
 [dependencies]
-egui = { path = "../egui/crates/egui", default-features = false, features = ["default_fonts"] }
+# storytold egui fork (same rev wordcraft pins): the fork's eframe API is what
+# the upstream UI crates are written against, and eframe-novaos mirrors it.
+egui = { path = "../craft/egui-fork/crates/egui", default-features = false, features = ["default_fonts"] }
 libm = "0.2"
 
 # Upstream WordCraft, from the GitHub checkout in ../craft.  These are the
@@ -30,3 +32,7 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
+
+[workspace]
+members = [".", "eframe-novaos", "winit-novaos"]
+resolver = "2"

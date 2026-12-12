@@ -54,10 +54,9 @@ pub struct Texture {
 
 impl Texture {
     pub fn from_color_image(img: &egui::ColorImage) -> Self {
-        let [w, h] = img.resolution();
+        let [w, h] = img.size;
         let px: Vec<[u8; 4]> = img
-            .pixels()
-            .iter()
+            .pixels.iter().copied()
             .map(|c| [c.r(), c.g(), c.b(), c.a()])
             .collect();
         let alpha_only = px.iter().all(|p| p[0] == p[3] && p[1] == p[3] && p[2] == p[3]);
@@ -66,8 +65,8 @@ impl Texture {
 
     /// Replace a sub-rectangle (incremental atlas updates).
     pub fn patch(&mut self, x0: usize, y0: usize, img: &egui::ColorImage) {
-        let [iw, ih] = img.resolution();
-        let src = img.pixels();
+        let [iw, ih] = img.size;
+        let src = &img.pixels;
         for y in 0..ih {
             let dy = y0 + y;
             if dy >= self.h {
@@ -298,17 +297,7 @@ impl<'a> Canvas<'a> {
                     self.triangle(v0, v1, v2, tex, &c);
                 }
             }
-            egui::epaint::Primitive::Clear(rect) => {
-                // "Sets the pixels of this rect to transparent black, without blending."
-                let x0 = rect.min.x.max(0.0) as usize;
-                let y0 = rect.min.y.max(0.0) as usize;
-                let x1 = (rect.max.x.min(self.w as f32)) as usize;
-                let y1 = (rect.max.y.min(self.h as f32)) as usize;
-                for y in y0..y1 {
-                    let row = &mut self.px[y * self.w + x0..y * self.w + x1];
-                    row.fill(0);
-                }
-            }
+            // (fork epaint 没有 Clear 图元：背景由 run_ui 的 visuals 填充)
             egui::epaint::Primitive::Callback(_) => {
                 // No custom paint callbacks in this backend.
             }

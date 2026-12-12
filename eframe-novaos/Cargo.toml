@@ -1,0 +1,16 @@
+[package]
+name = "eframe"
+version = "0.37.0"
+edition = "2021"
+description = "eframe platform shim for NovaOS: implements the storytold eframe fork's API surface over the NovaOS window system."
+license = "MIT"
+
+[lib]
+# The upstream workspaces patch `eframe` to this path.
+name = "eframe"
+
+[dependencies]
+egui = { path = "/workspace/craft/egui-fork/crates/egui", default-features = false, features = ["default_fonts"] }
+egui-wgpu = { path = "/workspace/craft/egui-fork/crates/egui-wgpu", default-features = false }
+egui-novaos = { path = "/workspace/novaos-egui" }
+winit = { path = "/workspace/novaos-egui/winit-novaos" }

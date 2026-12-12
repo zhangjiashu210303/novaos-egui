@@ -23,7 +23,7 @@ for i in "${!APPS[@]}"; do
     app="${APPS[$i]}"
     name="${NAMES[$i]}"
     echo "== 编译 $name (CRAFT_BRAND=$app) =="
-    CRAFT_BRAND="$app" cargo build --release
+    CRAFT_BRAND="$app" CRAFT_FONTS_DIR=/workspace/craft-fonts cargo build --release
     cp -f target/x86_64-pc-windows-msvc/release/EGUIAPP.exe "$ESP/$name.EXE"
 done
 

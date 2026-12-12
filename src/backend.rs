@@ -109,9 +109,6 @@ fn prim_bbox(p: &egui::ClippedPrimitive) -> (i32, i32, i32, i32) {
             }
             (x0 as i32, y0 as i32, (x1 as i32) + 1, (y1 as i32) + 1)
         }
-        Primitive::Clear(r) => {
-            (r.min.x as i32, r.min.y as i32, r.max.x as i32, r.max.y as i32)
-        }
         _ => (0, 0, 0, 0),
     }
 }
@@ -151,11 +148,6 @@ fn prim_hash(p: &egui::ClippedPrimitive) -> u64 {
                 mix(v.pos.y.to_bits());
                 mix(v.color.to_array().iter().fold(0u32, |a, &b| (a << 8) | b as u32));
             }
-        }
-        Primitive::Clear(r) => {
-            mix(0xC1EA);
-            mix((r.min.x as i32) as u32);
-            mix((r.min.y as i32) as u32);
         }
         Primitive::Callback(_) => {
             mix(0xCA11);
