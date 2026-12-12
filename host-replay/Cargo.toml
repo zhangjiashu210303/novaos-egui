@@ -1,0 +1,15 @@
+[package]
+name = "host-replay"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "host-replay"
+path = "src/main.rs"
+
+[dependencies]
+egui = { path = "../../egui/crates/egui", default-features = false, features = ["default_fonts"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+opt-level = 2

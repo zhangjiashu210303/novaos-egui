@@ -1,0 +1,6 @@
+/target
+/host-replay/target
+/libs/*.lib
+/screenshots/*.ppm
+*.pdb
+*.ilk

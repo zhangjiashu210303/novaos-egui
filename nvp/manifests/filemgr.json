@@ -1,0 +1,1 @@
+{"id":"ai.storyteller.filemgr","name":"文件管理器","version":"0.1.0","vendor":"storytold / ArtCraft","license":"unknown","homepage":"https://getartcraft.com/","category":"system.file-manager","tagline":"真实文件系统 · egui 压力测试","theme":"#5AC8A0","surface":"文件浏览","abi":"NovaOS PE32+ x86-64 · egui 0.38","entry":"FILEMGR.EXE","resources":[{"name":"doc.md","kind":"document","bytes":597}]}

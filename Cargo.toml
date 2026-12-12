@@ -1,0 +1,32 @@
+[package]
+name = "egui-novaos"
+version = "0.1.0"
+edition = "2021"
+description = "egui backend + MVP for NovaOS (PE32+, x86_64-pc-windows-msvc)"
+
+[[bin]]
+name = "EGUIAPP"
+path = "src/main.rs"
+
+[dependencies]
+egui = { path = "../egui/crates/egui", default-features = false, features = ["default_fonts"] }
+libm = "0.2"
+
+# Upstream WordCraft, from the GitHub checkout in ../craft.  These are the
+# engine crates only: no winit, no wgpu, no eframe.  They compile for
+# x86_64-pc-windows-msvc unchanged, which is what lets a genuine .docx open on
+# NovaOS with the real pagination code.
+wordcraft-doc = { path = "../craft/wordcraft/crates/doc", optional = true }
+wordcraft-docx = { path = "../craft/wordcraft/crates/docx", optional = true }
+wordcraft-layout = { path = "../craft/wordcraft/crates/layout", optional = true }
+
+[features]
+default = ["engine"]
+engine = ["dep:wordcraft-doc", "dep:wordcraft-docx", "dep:wordcraft-layout"]
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,25 @@
+# Build a NovaOS PE32+ with the LLVM toolchain (no MSVC installation).
+#
+# Entry point is our own `mainCRTStartup`, because NovaOS ships a Win32 shim but
+# not the MSVC C runtime: we provide the tiny CRT shim ourselves and call into
+# Rust's `std` entry wrapper from there.
+
+[target.x86_64-pc-windows-msvc]
+linker = "lld-link"
+rustflags = [
+  "-C", "link-arg=/NODEFAULTLIB",
+  "-C", "link-arg=/ENTRY:mainCRTStartup",
+  "-C", "link-arg=/SUBSYSTEM:CONSOLE",
+  "-C", "link-arg=/MACHINE:X64",
+  "-C", "link-arg=/FIXED:NO",
+  "-C", "link-arg=/DYNAMICBASE",
+  "-C", "link-arg=/LARGEADDRESSAWARE",
+  "-C", "link-arg=/INCREMENTAL:NO",
+  "-C", "link-arg=/OPT:REF",
+  "-C", "link-arg=/OPT:ICF",
+  "-C", "link-arg=/errorlimit:0",
+  "-L", "native=libs",
+]
+
+[build]
+target = "x86_64-pc-windows-msvc"

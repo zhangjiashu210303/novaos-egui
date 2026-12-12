@@ -1,0 +1,3 @@
+LIBRARY dbghelp.dll
+EXPORTS
+    Dummy_dbghelp

@@ -1,0 +1,11 @@
+novaos-egui
+Copyright (c) 2026 zhangjiashu210303
+
+本项目的 Rust 代码以 MIT 许可证发布。
+
+第三方组件：
+- egui / epaint / ecolor（https://github.com/emilk/egui），MIT OR Apache-2.0
+- wordcraft-doc / wordcraft-docx / wordcraft-layout / wordcraft-fonts
+  （https://github.com/storytold/wordcraft），MIT OR Apache-2.0
+- Noto Sans CJK 子集，SIL Open Font License 1.1
+- libm（Rust crate），MIT
