@@ -317,7 +317,7 @@ fn wm_insets(scr_w: i32) -> (i32, i32) {
 
 /// Create the window, install callbacks and hand over to the WM.  Does not
 /// return until `nova_exit` is called by the caller.
-pub fn run_host_app(title: &str, app: Box<dyn HostApp>) -> i32 {
+pub fn run_host_app(title: &str, app: Box<dyn HostApp>, shared_ctx: Option<Context>) -> i32 {
     let probe = unsafe { novaos::nova_color(255, 0, 0) };
     let _order = if probe == 0x00FF_0000 {
         raster::Order::Rgb
@@ -341,24 +341,30 @@ pub fn run_host_app(title: &str, app: Box<dyn HostApp>) -> i32 {
         return 1;
     }
 
-    let ctx = Context::default();
-    ctx.set_visuals(egui::Visuals::dark());
-    // CJK fallback for any UI text the upstream font provider does not cover.
-    let mut fonts = egui::FontDefinitions::default();
-    fonts.font_data.insert(
-        "noto_cjk_sc".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../assets/cjk-subset.otf"
-        ))),
-    );
-    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-        fonts
-            .families
-            .entry(family)
-            .or_default()
-            .push("noto_cjk_sc".to_owned());
-    }
-    ctx.set_fonts(fonts);
+    let ctx = match shared_ctx {
+        Some(c) => c, // app creator already installed the craft runtime + fonts
+        None => {
+            // Bare host (no eframe shim): provide a minimal dark CJK context.
+            let c = Context::default();
+            c.set_visuals(egui::Visuals::dark());
+            let mut fonts = egui::FontDefinitions::default();
+            fonts.font_data.insert(
+                "noto_cjk_sc".to_owned(),
+                std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+                    "../assets/cjk-subset.otf"
+                ))),
+            );
+            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+                fonts
+                    .families
+                    .entry(family)
+                    .or_default()
+                    .push("noto_cjk_sc".to_owned());
+            }
+            c.set_fonts(fonts);
+            c
+        }
+    };
 
     let mut d = Box::new(Driver {
         ctx,

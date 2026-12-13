@@ -407,7 +407,7 @@ static INNER_SIZE: std::sync::OnceLock<[f32; 2]> = std::sync::OnceLock::new();
 pub fn run_native(
     app_name: &str,
     native_options: NativeOptions,
-    app_creator: AppCreator<'static>,
+    app_creator: AppCreator<'_>,
 ) -> Result<()> {
     // Install viewport hooks first: the app's raw_input hook runs per frame.
     *HOOKS.write().unwrap() = native_options.viewport_hooks.clone();
@@ -426,8 +426,15 @@ pub fn run_native(
     let ctx = egui::Context::default();
     let cc = CreationContext::new(ctx.clone());
     let app = app_creator(&cc)?;
-
-    egui_novaos::hostapp::run_host_app(&title, Box::new(HostAdapter { app, frame: Frame::new() }));
+    // The app creator installs the craft runtime (command-board registry,
+    // fonts, keymap) onto `cc.egui_ctx`.  The host driver MUST reuse that
+    // exact context: a bare Context has no command registry, and the first
+    // `app.ui()` pass dereferences an empty board -> null vtable crash.
+    egui_novaos::hostapp::run_host_app(
+        &title,
+        Box::new(HostAdapter { app, frame: Frame::new() }),
+        Some(ctx),
+    );
     Ok(())
 }
 
