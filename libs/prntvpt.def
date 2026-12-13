@@ -1,0 +1,9 @@
+LIBRARY prntvpt.dll
+EXPORTS
+    PTCloseProvider
+    PTConvertDevModeToPrintTicket
+    PTConvertPrintTicketToDevMode
+    PTGetPrintCapabilities
+    PTMergeAndValidatePrintTicket
+    PTOpenProvider
+    PTReleaseMemory

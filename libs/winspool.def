@@ -1,0 +1,3 @@
+LIBRARY winspool.dll
+EXPORTS
+    Dummy_winspool

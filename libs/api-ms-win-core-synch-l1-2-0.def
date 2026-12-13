@@ -1,3 +1,5 @@
-LIBRARY api_ms_win_core_synch_l1_2_0.dll
+LIBRARY api-ms-win-core-synch-l1-2-0.dll
 EXPORTS
-    Dummy_api_ms_win_core_synch_l1_2_0
+    WaitOnAddress
+    WakeByAddressAll
+    WakeByAddressSingle

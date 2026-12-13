@@ -1,3 +1,16 @@
 LIBRARY advapi32.dll
 EXPORTS
-    Dummy_advapi32
+    ConvertSidToStringSidW
+    GetTokenInformation
+    ImpersonateAnonymousToken
+    RegCloseKey
+    RegCreateKeyExW
+    RegCreateKeyTransactedW
+    RegEnumKeyExW
+    RegEnumValueW
+    RegOpenKeyExW
+    RegOpenKeyTransactedW
+    RegQueryInfoKeyW
+    RegQueryValueExW
+    RevertToSelf
+    SystemFunction036

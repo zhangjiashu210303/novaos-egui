@@ -11,6 +11,13 @@ pub mod egui_wgpu {
     pub use egui_wgpu::*;
 }
 
+/// Re-export of the fork's `wgpu` so apps can match on `DeviceType` etc.
+/// On NovaOS the real wgpu device is never created, but the types are needed
+/// at compile time for the apps' GPU probing code.
+pub mod wgpu {
+    pub use egui_wgpu::wgpu::*;
+}
+
 pub use egui_wgpu::WgpuSetup;
 pub use winit;
 
@@ -26,6 +33,10 @@ pub enum Error {
     NoGl_CONTEXTConfigs(String),
     /// Configuration the NovaOS platform cannot provide (mirrors the fork).
     UnsupportedConfiguration(String),
+    /// A wgpu error variant the apps match on with `eframe::Error::Wgpu(_)`.
+    /// NovaOS never creates a wgpu device, so this is never constructed, but
+    /// the variant must exist for the pattern match to compile.
+    Wgpu(egui_wgpu::WgpuError),
 }
 
 impl std::fmt::Display for Error {
@@ -34,6 +45,7 @@ impl std::fmt::Display for Error {
             Error::AppCreation(reason) | Error::NoGl_CONTEXTConfigs(reason) | Error::UnsupportedConfiguration(reason) => {
                 f.write_str(reason)
             }
+            Error::Wgpu(err) => write!(f, "wgpu: {err}"),
         }
     }
 }
@@ -49,6 +61,12 @@ impl From<String> for Error {
 impl From<&str> for Error {
     fn from(reason: &str) -> Self {
         Error::AppCreation(reason.to_owned())
+    }
+}
+
+impl From<DynError> for Error {
+    fn from(reason: DynError) -> Self {
+        Error::AppCreation(reason.to_string())
     }
 }
 
@@ -129,6 +147,9 @@ impl Storage for MemoryStorage {
 #[derive(Clone, Debug)]
 pub struct IntegrationInfo {
     pub system_theme: Option<Theme>,
+    /// Seconds of CPU time on the previous frame. NovaOS does not measure it,
+    /// so apps' diagnostics see `None` and skip the field.
+    pub cpu_usage: Option<f32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -140,12 +161,14 @@ pub enum Theme {
 /// The per-frame handle the app receives.
 pub struct Frame {
     pub info: IntegrationInfo,
+    wgpu_render_state: Option<egui_wgpu::RenderState>,
 }
 
 impl Frame {
     pub fn new() -> Self {
         Self {
-            info: IntegrationInfo { system_theme: Some(Theme::Dark) },
+            info: IntegrationInfo { system_theme: Some(Theme::Dark), cpu_usage: None },
+            wgpu_render_state: None,
         }
     }
 
@@ -155,6 +178,15 @@ impl Frame {
 
     pub fn info(&self) -> &IntegrationInfo {
         &self.info
+    }
+
+    pub fn info_mut(&mut self) -> &mut IntegrationInfo {
+        &mut self.info
+    }
+
+    /// NovaOS renders through the kernel compositor; no real wgpu device.
+    pub fn wgpu_render_state(&self) -> Option<&egui_wgpu::RenderState> {
+        self.wgpu_render_state.as_ref()
     }
 
     /// NovaOS owns windows; dialog attachment is not provided, so the apps'
@@ -172,24 +204,69 @@ impl Default for Frame {
     }
 }
 
+// craft-ui-shell's embed::before_ui needs a window handle to route native
+// dialogs. NovaOS has no winit window, so report an unsupported handle; the
+// shell checks the result and falls back to in-window dialogs.
+impl winit::raw_window_handle::HasWindowHandle for Frame {
+    fn window_handle(&self) -> std::result::Result<winit::raw_window_handle::WindowHandle<'_>, winit::raw_window_handle::HandleError> {
+        Err(winit::raw_window_handle::HandleError::NotSupported)
+    }
+}
+
+impl winit::raw_window_handle::HasDisplayHandle for Frame {
+    fn display_handle(&self) -> std::result::Result<winit::raw_window_handle::DisplayHandle<'_>, winit::raw_window_handle::HandleError> {
+        Err(winit::raw_window_handle::HandleError::NotSupported)
+    }
+}
+
+// The real raw-window-handle 0.6 trait — craft-ui-shell's embed::before_ui is
+// generic over this one, so Frame must implement it even though NovaOS has no
+// native window to expose.
+impl raw_window_handle::HasWindowHandle for Frame {
+    fn window_handle(&self) -> std::result::Result<raw_window_handle::WindowHandle<'_>, raw_window_handle::HandleError> {
+        Err(raw_window_handle::HandleError::NotSupported)
+    }
+}
+
+impl raw_window_handle::HasDisplayHandle for Frame {
+    fn display_handle(&self) -> std::result::Result<raw_window_handle::DisplayHandle<'_>, raw_window_handle::HandleError> {
+        Err(raw_window_handle::HandleError::NotSupported)
+    }
+}
+
 /// Data given to the app creator.
 pub struct CreationContext<'a> {
     pub egui_ctx: egui::Context,
     pub integration_info: IntegrationInfo,
     pub storage: Option<&'a dyn Storage>,
+    /// NovaOS renders through the kernel compositor, not a real wgpu device,
+    /// so apps' `if let Some(state) = &cc.wgpu_render_state` GPU probe simply
+    /// sees `None` and falls back to the software-drawing path gracefully.
+    pub wgpu_render_state: Option<egui_wgpu::RenderState>,
 }
 
 impl<'a> CreationContext<'a> {
     fn new(egui_ctx: egui::Context) -> Self {
         Self {
             egui_ctx,
-            integration_info: IntegrationInfo { system_theme: Some(Theme::Dark) },
+            integration_info: IntegrationInfo { system_theme: Some(Theme::Dark), cpu_usage: None },
             storage: None,
+            wgpu_render_state: None,
         }
+    }
+
+    /// Root winit window. NovaOS owns the window in the kernel shim, so apps
+    /// that try to attach native children see `None` and fall back gracefully.
+    pub fn winit_window(&self) -> Option<&Arc<winit::window::Window>> {
+        None
     }
 }
 
-pub type AppCreator<'a> = Box<dyn FnOnce(&CreationContext<'_>) -> Result<Box<dyn App>> + 'a>;
+/// Matches the fork's `DynError = Box<dyn Error + Send + Sync>`: upstream app
+/// creators return boxed dyn errors, so the creator signature must use it.
+pub type DynError = Box<dyn std::error::Error + Send + Sync>;
+
+pub type AppCreator<'a> = Box<dyn FnOnce(&CreationContext<'_>) -> std::result::Result<Box<dyn App>, DynError> + 'a>;
 
 /// Mirror of the fork's `ViewportWindowKey` (never constructed on NovaOS).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -330,7 +407,7 @@ static INNER_SIZE: std::sync::OnceLock<[f32; 2]> = std::sync::OnceLock::new();
 pub fn run_native(
     app_name: &str,
     native_options: NativeOptions,
-    app_creator: AppCreator<'static>,
+    app_creator: AppCreator<'_>,
 ) -> Result<()> {
     // Install viewport hooks first: the app's raw_input hook runs per frame.
     *HOOKS.write().unwrap() = native_options.viewport_hooks.clone();
@@ -349,8 +426,15 @@ pub fn run_native(
     let ctx = egui::Context::default();
     let cc = CreationContext::new(ctx.clone());
     let app = app_creator(&cc)?;
-
-    egui_novaos::hostapp::run_host_app(&title, Box::new(HostAdapter { app, frame: Frame::new() }));
+    // The app creator installs the craft runtime (command-board registry,
+    // fonts, keymap) onto `cc.egui_ctx`.  The host driver MUST reuse that
+    // exact context: a bare Context has no command registry, and the first
+    // `app.ui()` pass dereferences an empty board -> null vtable crash.
+    egui_novaos::hostapp::run_host_app(
+        &title,
+        Box::new(HostAdapter { app, frame: Frame::new() }),
+        Some(ctx),
+    );
     Ok(())
 }
 

@@ -1,0 +1,4 @@
+#!/bin/sh
+# cc-rs invokes `lib.exe` on MSVC targets to archive objects into a .lib.
+# Wrap llvm-lib, which produces a COFF archive link-compatible with lld-link.
+exec llvm-lib "$@"

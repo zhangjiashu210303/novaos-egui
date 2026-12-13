@@ -19,6 +19,41 @@ pub mod window {
         pub fn id(&self) -> WindowId {
             WindowId::dummy()
         }
+
+        /// NovaOS has no winit display server: no monitors are listed.
+        pub fn available_monitors(&self) -> std::vec::IntoIter<MonitorHandle> {
+            Vec::new().into_iter()
+        }
+
+        pub fn current_monitor(&self) -> Option<MonitorHandle> {
+            None
+        }
+
+        pub fn primary_monitor(&self) -> Option<MonitorHandle> {
+            None
+        }
+    }
+
+    /// Opaque monitor token. Never enumerated on NovaOS.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+    pub struct MonitorHandle(isize);
+
+    impl MonitorHandle {
+        pub fn scale_factor(&self) -> f64 {
+            1.0
+        }
+
+        pub fn position(&self) -> super::dpi::PhysicalPosition<i32> {
+            super::dpi::PhysicalPosition::new(0, 0)
+        }
+
+        pub fn size(&self) -> super::dpi::PhysicalSize<u32> {
+            super::dpi::PhysicalSize::new(0, 0)
+        }
+
+        pub fn name(&self) -> Option<String> {
+            None
+        }
     }
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -75,7 +110,11 @@ pub mod raw_window_handle {
         pub connection: *mut c_void,
     }
 
-    pub struct HandleError;
+    #[derive(Debug)]
+    pub enum HandleError {
+        NotSupported,
+        Unavailable,
+    }
 
     pub struct WindowHandle<'a> {
         _marker: core::marker::PhantomData<&'a ()>,
@@ -107,9 +146,43 @@ pub mod raw_window_handle {
 }
 
 pub mod event_loop {
-    /// Stub builder; the apps only name it behind `#[cfg(unix)]` gates.
-    pub struct EventLoopBuilder {
-        _private: (),
+    /// Stub builder.  Upstream helpers are generic over the event type `T`
+    /// (`EventLoopBuilder<T>`), so keep the parameter even though NovaOS never
+    /// runs a winit event loop.
+    pub struct EventLoopBuilder<T = ()> {
+        _private: core::marker::PhantomData<T>,
+    }
+
+    impl<T> Default for EventLoopBuilder<T> {
+        fn default() -> Self {
+            Self { _private: core::marker::PhantomData }
+        }
+    }
+}
+
+pub mod dpi {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct PhysicalPosition<P> {
+        pub x: P,
+        pub y: P,
+    }
+
+    impl<P> PhysicalPosition<P> {
+        pub fn new(x: P, y: P) -> Self {
+            Self { x, y }
+        }
+    }
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct PhysicalSize<P> {
+        pub width: P,
+        pub height: P,
+    }
+
+    impl<P> PhysicalSize<P> {
+        pub fn new(width: P, height: P) -> Self {
+            Self { width, height }
+        }
     }
 }
 
@@ -119,9 +192,24 @@ pub mod platform {
             fn with_x11(&mut self) -> &mut Self;
         }
 
-        impl EventLoopBuilderExtX11 for crate::event_loop::EventLoopBuilder {
+        impl<T> EventLoopBuilderExtX11 for crate::event_loop::EventLoopBuilder<T> {
             fn with_x11(&mut self) -> &mut Self {
                 self
+            }
+        }
+    }
+
+    pub mod windows {
+        /// Windows-only extension trait used by craft-ui-shell to read a
+        /// monitor's native HMONITOR. NovaOS has no monitors, so the stub
+        /// handle returns a dummy value and is never actually enumerated.
+        pub trait MonitorHandleExtWindows {
+            fn hmonitor(&self) -> isize;
+        }
+
+        impl MonitorHandleExtWindows for crate::window::MonitorHandle {
+            fn hmonitor(&self) -> isize {
+                0
             }
         }
     }

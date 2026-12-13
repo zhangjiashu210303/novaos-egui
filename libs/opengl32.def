@@ -1,0 +1,20 @@
+LIBRARY opengl32.dll
+EXPORTS
+    glBegin
+    glBindTexture
+    glClear
+    glClearColor
+    glColor4f
+    glDeleteTextures
+    glDisable
+    glEnable
+    glEnd
+    glFlush
+    glGenTextures
+    glLoadIdentity
+    glMatrixMode
+    glOrtho
+    glTexCoord2f
+    glTexImage2D
+    glVertex2f
+    glViewport

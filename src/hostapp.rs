@@ -250,10 +250,19 @@ impl Driver {
             w: self.w,
             h: self.h,
         };
+        static TRACE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+        let step = TRACE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if step < 8 {
+            crate::novaos::log("[wc] before run_ui\n");
+        }
         let out = self.ctx.run_ui(input, |ui| {
+            if step < 8 { crate::novaos::log("[wc] in logic\n"); }
             self.app.logic(ui.ctx(), &mut frame);
+            if step < 8 { crate::novaos::log("[wc] in ui\n"); }
             self.app.ui(ui, &mut frame);
+            if step < 8 { crate::novaos::log("[wc] ui done\n"); }
         });
+        if step < 8 { crate::novaos::log("[wc] tessellate\n"); }
 
         for (id, deltas) in &out.textures_delta.set {
             for delta in deltas {
@@ -281,7 +290,9 @@ impl Driver {
             novaos::nova_gl_dirty_all();
         }
         self.gl_tex.sync(&self.tex);
+        if step < 8 { crate::novaos::log("[wc] gl render\n"); }
         gl_render::render(self.win, self.w as usize, self.h as usize, &prims, &self.gl_tex, bg);
+        if step < 8 { crate::novaos::log("[wc] frame done\n"); }
 
         self.need_paint = out
             .viewport_output
@@ -306,7 +317,7 @@ fn wm_insets(scr_w: i32) -> (i32, i32) {
 
 /// Create the window, install callbacks and hand over to the WM.  Does not
 /// return until `nova_exit` is called by the caller.
-pub fn run_host_app(title: &str, app: Box<dyn HostApp>) -> i32 {
+pub fn run_host_app(title: &str, app: Box<dyn HostApp>, shared_ctx: Option<Context>) -> i32 {
     let probe = unsafe { novaos::nova_color(255, 0, 0) };
     let _order = if probe == 0x00FF_0000 {
         raster::Order::Rgb
@@ -330,24 +341,30 @@ pub fn run_host_app(title: &str, app: Box<dyn HostApp>) -> i32 {
         return 1;
     }
 
-    let ctx = Context::default();
-    ctx.set_visuals(egui::Visuals::dark());
-    // CJK fallback for any UI text the upstream font provider does not cover.
-    let mut fonts = egui::FontDefinitions::default();
-    fonts.font_data.insert(
-        "noto_cjk_sc".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../assets/cjk-subset.otf"
-        ))),
-    );
-    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-        fonts
-            .families
-            .entry(family)
-            .or_default()
-            .push("noto_cjk_sc".to_owned());
-    }
-    ctx.set_fonts(fonts);
+    let ctx = match shared_ctx {
+        Some(c) => c, // app creator already installed the craft runtime + fonts
+        None => {
+            // Bare host (no eframe shim): provide a minimal dark CJK context.
+            let c = Context::default();
+            c.set_visuals(egui::Visuals::dark());
+            let mut fonts = egui::FontDefinitions::default();
+            fonts.font_data.insert(
+                "noto_cjk_sc".to_owned(),
+                std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+                    "../assets/cjk-subset.otf"
+                ))),
+            );
+            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+                fonts
+                    .families
+                    .entry(family)
+                    .or_default()
+                    .push("noto_cjk_sc".to_owned());
+            }
+            c.set_fonts(fonts);
+            c
+        }
+    };
 
     let mut d = Box::new(Driver {
         ctx,

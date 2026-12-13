@@ -1,0 +1,13 @@
+LIBRARY gdi32.dll
+EXPORTS
+    CreateCompatibleDC
+    CreateFontIndirectW
+    CreateSolidBrush
+    DeleteDC
+    DeleteObject
+    EnumFontFamiliesExW
+    GetDeviceCaps
+    GetEnhMetaFileBits
+    GetFontData
+    GetPixelFormat
+    SelectObject

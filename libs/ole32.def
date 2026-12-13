@@ -1,3 +1,5 @@
 LIBRARY ole32.dll
 EXPORTS
-    Dummy_ole32
+    CoCreateInstance
+    CoInitializeEx
+    CoUninitialize

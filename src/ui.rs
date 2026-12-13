@@ -722,19 +722,23 @@ pub fn show(ui: &mut egui::Ui, st: &mut State) {
                 ("帧率", format!("{:.0} 帧/秒", st.fps)),
                 (
                     "文档引擎",
+                    #[cfg(feature = "engine")]
                     match &st.real {
-                        #[cfg(feature = "engine")]
                         Some(d) => format!("WordCraft {} 页 / {} 块", d.pages.len(), d.blocks),
                         _ => String::from("—"),
                     },
+                    #[cfg(not(feature = "engine"))]
+                    String::from("—"),
                 ),
                 (
                     "排版+字形",
+                    #[cfg(feature = "engine")]
                     match &st.real {
-                        #[cfg(feature = "engine")]
                         Some(d) => format!("{:.0} 毫秒 / {}", d.layout_ms, d.glyphs),
                         _ => String::from("—"),
                     },
+                    #[cfg(not(feature = "engine"))]
+                    String::from("—"),
                 ),
             ];
             egui::Grid::new("stats")
